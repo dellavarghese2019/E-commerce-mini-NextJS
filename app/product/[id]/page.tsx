@@ -1,52 +1,37 @@
-import { notFound } from "next/navigation";
-import { products } from "../../api/products/data";
+// app/product/[id]/page.tsx
+"use client";
 
-interface Product {
-  id: number;
-  name: string;
-  price: number;
-  description: string;
-  image: string;
-}
+import { useEffect, useState } from "react";
 
-export default async function ProductPage({ params }: { params: { id: string } }) {
-  const product =  products.find((p) => p.id === parseInt(params.id));
-  if (!product) return notFound();
+export default function ProductDetails({ params }: { params: { id: string } }) {
+  const [product, setProduct] = useState<any>(null);
+
+  useEffect(() => {
+    fetch(`/api/products/${params.id}`)
+      .then((res) => res.json())
+      .then((data) => setProduct(data));
+  }, [params.id]);
+
+  if (!product) return <p className="p-6">Loading...</p>;
 
   return (
-    <div className="container py-4 py-md-5">
-      <div className="row g-4 align-items-start">
+    <div className="p-6 max-w-3xl mx-auto">
+      <img
+        src={product.image}
+        alt={product.name}
+        className="w-full h-72 object-cover rounded"
+      />
 
-        <div className="col-12 col-md-6 d-flex justify-content-center">
-          <img
-            src={product.image}
-            alt={product.name}
-            className="img-fluid rounded shadow"
-            style={{ maxHeight: "420px", objectFit: "cover" }}
-          />
-        </div>
+      <h1 className="mt-5 text-3xl font-bold">{product.name}</h1>
+      <p className="text-xl mt-2 font-semibold text-gray-700">
+        ₹{product.price}
+      </p>
 
-   
-        <div className="col-12 col-md-6 d-flex flex-column justify-content-between">
+      <p className="mt-4 text-gray-600">{product.description}</p>
 
-          <div>
-            <h1 className="fw-bold fs-2">{product.name}</h1>
-
-            <p className="fs-4 fw-semibold text-muted mt-2">
-              ₹{product.price}
-            </p>
-
-            <p className="mt-3 text-secondary">
-              {product.description}
-            </p>
-          </div>
-
-          <button className="btn btn-primary btn-lg mt-4 mt-md-auto w-100 w-md-auto">
-            Add to Cart
-          </button>
-
-        </div>
-      </div>
+      <button className="mt-6 bg-green-600 text-white px-5 py-3 rounded">
+        Add to Cart
+      </button>
     </div>
   );
 }
